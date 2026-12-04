@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "pocillator"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+description = "A small Rust library that serves files at your localhost (local loopback address 127.0.0.1), so only your own computer can reach them."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/JeronimoColon/pocillator"
+keywords = ["http", "server", "localhost", "files"]
+categories = ["web-programming::http-server"]
+# What a program that uses the library gets, and nothing more: the code, this file, the README and
+# the licenses. Cargo adds its lock file. The tests, the measures and the other documents stay in
+# the repository.
+include = ["/src/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
+
+[dependencies]
+# The async runtime. We use `net` for the port and its connections, `io-util` to read a request and
+# write a response, `rt` to run each connection as its own task, `time` for the limits, and `macros`
+# to wait for whichever of several events comes first.
+tokio = { version = "1.54", default-features = false, features = ["rt", "net", "io-util", "time", "macros"] }
+
+[dev-dependencies]
+# Makes the random requests for the property test. Its default features are off, because they would
+# run each case in a process of its own. `std` gives us the source of randomness.
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+# `test-util` gives a paused clock, for testing the time limits. `sync` gives a way to ask a server
+# to stop. `rt-multi-thread` is the other kind of runtime, the one with several threads.
+tokio = { version = "1.54", default-features = false, features = ["test-util", "sync", "rt-multi-thread"] }
+
+# The programs that `./measure` runs.
+[[example]]
+name = "nothing"
+path = "measures/nothing.rs"
+
+[[example]]
+name = "serve"
+path = "measures/serve.rs"
+
+[[example]]
+name = "measure"
+path = "measures/measure/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+# Anything that isn't part of the public API has to say so.
+unreachable_pub = "warn"
+
+[lints.cargo]
+# The linter's `-D warnings` doesn't cover Cargo's own warnings, so we make this one an error here.
+unused_dependencies = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+# The server never panics: anything that could fail is either handled or returned as an error.
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+unreachable = "warn"
+todo = "warn"
+indexing_slicing = "warn"
+string_slice = "warn"
+arithmetic_side_effects = "warn"
+# When a number is changed into another type, it's checked, never cut short.
+as_conversions = "warn"
+# To turn off a lint, use `#[expect]` with a reason. That way the note goes away when the need does.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+# The library never prints anything, because what it knows may be secret.
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+# A function that can fail has to say when.
+missing_errors_doc = "warn"

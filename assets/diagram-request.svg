@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" color="#461B10" fill="currentColor" font-family="sans-serif">
+  <title>What happens to a request. It gets a file only if four things are all true: the start of the request is complete, correctly written and not too long; it is a GET request in HTTP/1.1; it has one Host line that says exactly 127.0.0.1 and this port; and its path is exactly one of your files, after the base path if you set one. If any of them is not true, the answer is the same "not found" (a 404). If the start of a request has not arrived by the end of the time limit, the connection is closed with no answer at all.</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <rect x="170" y="20" width="320" height="56" rx="28" fill-opacity=".14" stroke="currentColor" stroke-width="3"/>
+  <text x="330" y="56" font-size="23" font-weight="bold" text-anchor="middle">A request arrives</text>
+
+  <g fill-opacity=".06" stroke="currentColor" stroke-width="3">
+    <rect x="60" y="110" width="540" height="92" rx="14"/>
+    <rect x="60" y="242" width="540" height="92" rx="14"/>
+    <rect x="60" y="374" width="540" height="92" rx="14"/>
+    <rect x="60" y="506" width="540" height="92" rx="14"/>
+  </g>
+  <g font-size="21" text-anchor="middle">
+    <text x="330" y="149">Is the start of the request complete,</text>
+    <text x="330" y="177">correctly written, and not too long?</text>
+    <text x="330" y="281">Is it a GET request (“send me this”)</text>
+    <text x="330" y="309">in HTTP/1.1?</text>
+    <text x="330" y="413">Does it have one Host line that says</text>
+    <text x="330" y="441">exactly 127.0.0.1 and this port?</text>
+    <text x="330" y="545">Is its path exactly one of your files</text>
+    <text x="330" y="573">(after the base path, if you set one)?</text>
+  </g>
+
+  <g stroke="currentColor" stroke-width="4" marker-end="url(#head)">
+    <line x1="330" y1="78" x2="330" y2="106"/>
+    <line x1="330" y1="204" x2="330" y2="238"/>
+    <line x1="330" y1="336" x2="330" y2="370"/>
+    <line x1="330" y1="468" x2="330" y2="502"/>
+    <line x1="330" y1="600" x2="330" y2="634"/>
+    <line x1="602" y1="156" x2="696" y2="156"/>
+    <line x1="602" y1="288" x2="696" y2="288"/>
+    <line x1="602" y1="420" x2="696" y2="420"/>
+    <line x1="602" y1="552" x2="696" y2="552"/>
+  </g>
+  <g font-size="20">
+    <text x="352" y="228">yes</text>
+    <text x="352" y="360">yes</text>
+    <text x="352" y="492">yes</text>
+    <text x="352" y="624">yes</text>
+    <text x="649" y="144" text-anchor="middle">no</text>
+    <text x="649" y="276" text-anchor="middle">no</text>
+    <text x="649" y="408" text-anchor="middle">no</text>
+    <text x="649" y="540" text-anchor="middle">no</text>
+  </g>
+
+  <rect x="170" y="638" width="320" height="56" rx="28" fill-opacity=".14" stroke="currentColor" stroke-width="3"/>
+  <text x="330" y="674" font-size="23" font-weight="bold" text-anchor="middle">Send that file</text>
+
+  <rect x="700" y="110" width="270" height="488" rx="16" fill-opacity=".14" stroke="currentColor" stroke-width="3"/>
+  <text x="835" y="318" font-size="28" font-weight="bold" text-anchor="middle">“Not found”</text>
+  <text x="835" y="352" font-size="22" text-anchor="middle">(a 404)</text>
+  <text x="835" y="400" font-size="20" text-anchor="middle">the same answer</text>
+  <text x="835" y="426" font-size="20" text-anchor="middle">every time</text>
+
+  <g font-size="20">
+    <text x="60" y="744">If the start of a request has not arrived by the end of the time limit</text>
+    <text x="60" y="772">(5 seconds unless you change it), the connection is closed with no answer at all.</text>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# A new version of a dependency has to be 14 days old before we can pick it, so that if it's a bad
+# one, others have seen it first.
+#
+# One exception, until 2026-12-16: pin-project-lite 0.2.19, released on 2026-12-02, is in Cargo.lock
+# even though it hadn't waited. It fixes a soundness bug (one that could let safe code misuse
+# memory), and every older version that tokio accepts was withdrawn because of it, so there was no
+# version left to wait with. A build from Cargo.lock isn't held up by this, but `cargo update` is,
+# and Cargo can't make an exception for a single crate. So until that day, we run it as
+# `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update`, which lifts the rule for that run
+# alone, and we look over every version it picks.
+
+[registry]
+global-min-publish-age = "14 days"
+
+[resolver]
+incompatible-publish-age = "deny"

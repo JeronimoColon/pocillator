@@ -1,0 +1,118 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Measures the library: its size, its memory, its speed, how fast it stops, and how long it takes to
+# build. It prints a short table and adds the same numbers to measurements.tsv. Git ignores that
+# file, because the numbers only hold for this computer. docs/measures.md explains each number and
+# gives its limit. For the best results, run it when the computer has nothing else to do.
+set -euo pipefail
+
+results_file=measurements.tsv
+# Build the way a program is shipped: without its symbols.
+stripped=(--config 'profile.release.strip=true')
+# Stops being empty once a number goes past a limit that fails the run.
+has_failed=""
+
+fail() {
+  echo "FAIL: $1" >&2
+  exit 1
+}
+
+# The name of the first processor, as the system reports it.
+processor_name() {
+  local name value
+  while IFS=: read -r name value; do
+    if [[ ${name//$'\t'/} == "model name" ]]; then
+      echo "${value# }"
+      return
+    fi
+  done </proc/cpuinfo
+  echo "not reported"
+}
+
+# The current commit, and whether any files have changed since.
+commit_name() {
+  local commit changes
+  commit="$(git rev-parse --short HEAD)"
+  changes="$(git status --porcelain)"
+  echo "$commit${changes:+ with changes}"
+}
+
+show_facts() {
+  local load
+  read -r load _ </proc/loadavg
+  echo "processor: $(processor_name), $(nproc) threads"
+  echo "kernel:    $(uname -r)"
+  echo "compiler:  $(rustc --version)"
+  echo "commit:    $(commit_name)"
+  echo "load:      $load (how many programs were busy over the last minute, before this run)"
+}
+
+# Shows one number, saves it, and compares it with its limit.
+record() {
+  local name="$1" number="$2" unit="$3"
+  printf '%-32s %12s %s\n' "$name" "$number" "$unit"
+  printf '%s\t%s\t%s\t%s\t%s\n' "$started" "$commit" "$name" "$number" "$unit" >>"$results_file"
+  find_limit "$name"
+  [[ $unit == "$limit_unit" ]] || fail "$name is measured in $unit, but its limit is in $limit_unit"
+  if is_past_limit "$number"; then
+    tell_past_limit "$name" "$number"
+  fi
+}
+
+# Reports a number that is past its limit. The other numbers still get measured.
+tell_past_limit() {
+  local text
+  text="$(past_limit_text "$1" "$2")"
+  if [[ $limit_effect == fails ]]; then
+    echo "FAIL: $text" >&2
+    has_failed=yes
+  else
+    echo "WARNING: $text" >&2
+  fi
+}
+
+measure_build() {
+  local before after
+  cargo fetch --locked --quiet || fail "the dependencies can't be fetched"
+  rm -rf target/measure
+  before="${EPOCHREALTIME/./}"
+  cargo build --locked --release --quiet --target-dir target/measure \
+    || fail "the build failed (see above)"
+  after="${EPOCHREALTIME/./}"
+  record "build, release, clean" "$(((after - before) / 1000))" ms
+  rm -rf target/measure
+}
+
+build_programs() {
+  cargo build --locked --release --quiet --examples --target-dir target "${stripped[@]}" \
+    || fail "the measuring programs failed to build (see above)"
+}
+
+measure_size() {
+  local with without
+  with="$(stat --format %s target/release/examples/serve)"
+  without="$(stat --format %s target/release/examples/nothing)"
+  # Rounded up, so that a size just past a limit gets caught.
+  record "added to a program" "$(((with - without + 1023) / 1024))" KiB
+}
+
+measure_running() {
+  local numbers name number unit
+  numbers="$(cargo run --locked --release --quiet --example measure --target-dir target \
+    "${stripped[@]}" -- target/release/examples/serve)" || fail "the measuring failed (see above)"
+  while IFS=$'\t' read -r name number unit; do
+    record "$name" "$number" "$unit"
+  done <<<"$numbers"
+}
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+# shellcheck source=measures/limits.bash  # find_limit, is_past_limit and past_limit_text
+source measures/limits.bash
+started="$(date --iso-8601=seconds)"
+commit="$(commit_name)"
+show_facts
+measure_build
+build_programs
+measure_size
+measure_running
+[[ -z $has_failed ]] || fail "a number is past its limit (see above)"

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Settings for cargo deny, which checks our dependencies for known security problems, their
+# licenses, a second version of the same crate, and where they come from.
+
+[advisories]
+# Known security problems are always refused. These two lines also refuse crates that are unsound
+# (they could let safe code misuse memory) or no longer maintained.
+unsound = "all"
+unmaintained = "all"
+
+[licenses]
+# Only the licenses our crates need, and nothing more. A crate that offers a choice of licenses
+# passes if any one of them is here.
+allow = ["MIT", "Apache-2.0", "Unicode-3.0"]
+# The tests' crates are built and run like the rest, so they're checked like the rest.
+include-dev = true
+
+[bans]
+multiple-versions = "deny"
+multiple-versions-include-dev = true
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

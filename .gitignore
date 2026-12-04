@@ -1,0 +1,8 @@
+# Cargo's build output.
+/target/
+# The numbers that `./measure` recorded on this computer.
+/measurements.tsv
+# Documents we keep out of the repository.
+/docs/archive/
+/docs/coding-standards/
+/docs/styleguides/

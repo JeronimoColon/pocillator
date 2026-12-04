@@ -1,0 +1,202 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Runs every check a change has to pass, in order. The first one that fails stops the run, and the
+# message says which one it was. Numbers are held to the limits in docs/measures.md.
+set -euo pipefail
+
+fail() {
+  echo "FAIL: $1" >&2
+  exit 1
+}
+
+need() {
+  local tool="$1" package="$2"
+  [[ -n $(type -P "$tool") ]] || fail "$tool isn't installed. It comes with $package"
+}
+
+check_tools() {
+  need cargo "the Rust toolchain"
+  need rustc "the Rust toolchain"
+  need rustup "the Rust toolchain's installer (it runs the oldest version of Rust we support)"
+  need cargo-fmt "the Rust toolchain's rustfmt component"
+  need cargo-clippy "the Rust toolchain's clippy component"
+  need cargo-deny "the package cargo-deny"
+  need cargo-llvm-cov "the package cargo-llvm-cov"
+  need llvm-cov "the package llvm"
+  need llvm-profdata "the package llvm"
+  need cargo-semver-checks "the package cargo-semver-checks"
+  need git "the package git"
+  need gitleaks "the package gitleaks"
+  need shellcheck "the package shellcheck"
+  need prlimit "the package util-linux (some tests run it)"
+  need mkfifo "the package coreutils (a test runs it)"
+}
+
+# Prints the value of one setting in Cargo.toml, without its quotes.
+setting_in_manifest() {
+  local wanted="$1" name equals value
+  while read -r name equals value; do
+    if [[ $name == "$wanted" && $equals == "=" ]]; then
+      echo "${value//\"/}"
+      return
+    fi
+  done <Cargo.toml
+  fail "Cargo.toml doesn't set $wanted"
+}
+
+check_compiler() {
+  rustc --version >/dev/null \
+    || fail "rustc doesn't run (see above). rustup installs the compiler rust-toolchain.toml names"
+}
+
+# Runs every test with the oldest version of Rust that Cargo.toml promises, so that the promise is
+# tested. The other checks use the newer compiler named in rust-toolchain.toml, because some of
+# their rules need it.
+check_oldest_rust() {
+  local promised oldest
+  promised="$(setting_in_manifest rust-version)"
+  # Cargo.toml may leave out the third part of the version (1.88 for 1.88.0), but a toolchain's name
+  # has all three.
+  oldest="$promised"
+  [[ $promised == *.*.* ]] || oldest="$promised.0"
+  rustup run "$oldest" rustc --version >/dev/null \
+    || fail "Rust $oldest doesn't run. To install it: rustup toolchain install $oldest --profile minimal"
+  rustup run "$oldest" cargo test --locked --target-dir target/oldest-rust \
+    || fail "the tests failed with Rust $oldest, the oldest that Cargo.toml promises (see above)"
+  echo "ok: the tests pass with the oldest Rust we support, $promised"
+}
+
+check_scripts() {
+  shellcheck check measure measures/limits.bash || fail "the scripts have problems (see above)"
+  echo "ok: the scripts pass shellcheck"
+}
+
+check_secrets() {
+  gitleaks dir --no-banner --redact . \
+    || fail "found a secret in the files. To see where, add --verbose"
+  gitleaks git --no-banner --redact . \
+    || fail "found a secret in the git history. To see where, add --verbose"
+}
+
+check_format() {
+  cargo fmt --check || fail "the code's layout is off. To fix it, run: cargo fmt"
+}
+
+check_lints() {
+  cargo clippy --locked --all-targets -- -D warnings || fail "the lints found problems (see above)"
+}
+
+check_tests() {
+  cargo test --locked || fail "the tests failed (see above)"
+}
+
+# Compares a number with its limit. Past the limit, the run either fails or only warns, as the limit
+# itself says.
+hold_to_limit() {
+  local name="$1" number="$2"
+  find_limit "$name"
+  if is_past_limit "$number"; then
+    [[ $limit_effect == warns ]] || fail "$(past_limit_text "$name" "$number")"
+    echo "WARNING: $(past_limit_text "$name" "$number")" >&2
+    return
+  fi
+  echo "ok: $name: $number $limit_unit (the limit is $limit_number)"
+}
+
+# We don't need the compiler's own LLVM tools: the ones installed on the system can read what it
+# writes.
+check_coverage() {
+  local report line fields covered
+  export LLVM_COV LLVM_PROFDATA
+  LLVM_COV="$(type -P llvm-cov)"
+  LLVM_PROFDATA="$(type -P llvm-profdata)"
+  # Without this, the lines that earlier runs covered would be counted too.
+  cargo llvm-cov clean --workspace || fail "the old coverage data can't be cleared"
+  cargo llvm-cov --locked --no-cfg-coverage --no-report \
+    || fail "the tests with coverage failed (see above)"
+  report="$(cargo llvm-cov report --show-missing-lines)" \
+    || fail "the coverage report failed (see above)"
+  echo "$report"
+  # The last row of the table is the total, and its tenth field is the share of lines covered, such
+  # as 99.32%.
+  while read -r line; do
+    read -r -a fields <<<"$line"
+    if [[ ${fields[0]:-} == TOTAL ]]; then
+      covered="${fields[9]%\%}"
+    fi
+  done <<<"$report"
+  [[ -n ${covered:-} ]] || fail "the coverage report has no total"
+  find_limit "line coverage"
+  cargo llvm-cov report --summary-only --fail-under-lines "$limit_number" >/dev/null \
+    || fail "$(past_limit_text "line coverage" "$covered")"
+  echo "ok: line coverage: $covered $limit_unit (the limit is $limit_number)"
+}
+
+check_documentation() {
+  RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps \
+    || fail "the documentation has problems (see above)"
+}
+
+# Every git tag is a release. If a change would break programs written for the last release, the new
+# version number must say so.
+check_public_api() {
+  local tags release
+  tags="$(git tag)"
+  if [[ -z $tags ]]; then
+    echo "ok: the public API (there's no release to compare it with yet)"
+    return
+  fi
+  release="$(git describe --tags --abbrev=0)" || fail "no release tag is in this commit's history"
+  cargo semver-checks --baseline-rev "$release" || fail "the public API check failed (see above)"
+}
+
+check_crates() {
+  local direct all count
+  direct="$(cargo tree --locked --edges normal --target all --depth 1 --prefix none --format '{lib}')"
+  [[ $direct == $'pocillator\ntokio' ]] \
+    || fail "tokio must be the only direct dependency, but found: $direct"
+  all="$(cargo tree --locked --edges normal --target x86_64-unknown-linux-gnu --no-dedupe \
+    --prefix none --format '{p}' | sort -u)"
+  count="$(wc -l <<<"$all")"
+  # The library itself is one of the lines, so it isn't counted.
+  hold_to_limit "crates a Linux user gets" "$((count - 1))"
+}
+
+# Counts the lines in src/ that are neither empty nor a comment.
+check_code_size() {
+  local file line count=0
+  for file in src/*.rs; do
+    while read -r line; do
+      if [[ -n $line && ${line:0:2} != "//" ]]; then
+        count=$((count + 1))
+      fi
+    done <"$file"
+  done
+  hold_to_limit "code in src/" "$count"
+  hold_to_limit "code in src/, at the most" "$count"
+}
+
+# A crate with no license field is refused, instead of having its license guessed from its license
+# file.
+check_dependencies() {
+  cargo deny --locked check -D no-license-field || fail "the dependency check failed (see above)"
+}
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+# shellcheck source=measures/limits.bash  # find_limit, is_past_limit and past_limit_text
+source measures/limits.bash
+check_tools
+check_compiler
+check_scripts
+check_secrets
+check_format
+check_lints
+check_tests
+check_oldest_rust
+check_coverage
+check_documentation
+check_public_api
+check_crates
+check_code_size
+check_dependencies
+echo "ok: every check passed"

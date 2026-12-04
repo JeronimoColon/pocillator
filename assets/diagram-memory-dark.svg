@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 380" color="#FFF5E9" fill="currentColor" font-family="sans-serif">
+  <title>The files in your folder are read from the disk into memory once, when your program starts. The disk is never read again while it runs, and every answer to your browser comes from memory. A file you change or add later shows up only after your program starts again.</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="currentColor"/>
+    </marker>
+    <path id="file" d="M0 0H28L40 12V56H0Z" fill-opacity=".14" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+  </defs>
+
+  <g fill-opacity=".06" stroke="currentColor" stroke-width="3">
+    <rect x="20" y="40" width="220" height="220" rx="16"/>
+    <rect x="420" y="40" width="220" height="220" rx="16"/>
+    <rect x="820" y="40" width="200" height="220" rx="16"/>
+  </g>
+
+  <text x="130" y="84" font-size="24" font-weight="bold" text-anchor="middle">The disk</text>
+  <text x="130" y="114" font-size="20" text-anchor="middle">your public folder</text>
+  <use href="#file" x="60" y="160"/>
+  <use href="#file" x="110" y="160"/>
+  <use href="#file" x="160" y="160"/>
+
+  <text x="530" y="84" font-size="24" font-weight="bold" text-anchor="middle">Memory</text>
+  <text x="530" y="114" font-size="20" text-anchor="middle">inside your program</text>
+  <use href="#file" x="460" y="160"/>
+  <use href="#file" x="510" y="160"/>
+  <use href="#file" x="560" y="160"/>
+
+  <text x="920" y="140" font-size="24" font-weight="bold" text-anchor="middle">Your</text>
+  <text x="920" y="170" font-size="24" font-weight="bold" text-anchor="middle">browser</text>
+
+  <g stroke="currentColor" stroke-width="4">
+    <line x1="242" y1="150" x2="414" y2="150" marker-end="url(#head)"/>
+    <line x1="818" y1="120" x2="646" y2="120" marker-end="url(#head)"/>
+    <line x1="642" y1="190" x2="814" y2="190" marker-end="url(#head)"/>
+    <line x1="242" y1="215" x2="418" y2="215" stroke-dasharray="8 7"/>
+    <path d="M318 203L342 227M342 203L318 227" stroke-linecap="round"/>
+  </g>
+  <g font-size="20" text-anchor="middle">
+    <text x="330" y="112">Read once,</text>
+    <text x="330" y="136">at the start</text>
+    <text x="330" y="252">Never read again</text>
+    <text x="330" y="276">while it runs</text>
+    <text x="730" y="106">Request</text>
+    <text x="730" y="222">Answer,</text>
+    <text x="730" y="246">from memory</text>
+  </g>
+
+  <g font-size="21" text-anchor="middle">
+    <text x="520" y="326">A file you change or add later shows up</text>
+    <text x="520" y="354">only after your program starts again.</text>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# A test fails by panicking, so tests are allowed to do what the server isn't.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-print-in-tests = true
+
+# When two tasks need the same value, one of them owns it, or the value never changes.
+disallowed-types = [
+  { path = "tokio::sync::Mutex", allow-invalid = true, reason = "we never hold a runtime lock" },
+  { path = "tokio::sync::RwLock", allow-invalid = true, reason = "we never hold a runtime lock" },
+  { path = "tokio::sync::Semaphore", allow-invalid = true, reason = "we never hold a runtime lock" },
+]
+
+# The library never prints anything, because what it knows may be secret. (The lints on `println!`
+# and similar macros don't catch these.)
+disallowed-methods = [
+  { path = "std::io::stdout", reason = "the library never prints anything" },
+  { path = "std::io::stderr", reason = "the library never prints anything" },
+]
