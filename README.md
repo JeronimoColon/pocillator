@@ -1,6 +1,6 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/JeronimoColon/pocillator/raw/HEAD/assets/logo-dark.svg?sanitize=true">
     <img src="assets/logo.svg" width="375" height="152" alt="Pocillator">
   </picture>
 </h1>
@@ -43,7 +43,7 @@ A Pocillator web server also has another feature that separates it from typical 
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-big-picture-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/JeronimoColon/pocillator/raw/HEAD/assets/diagram-big-picture-dark.svg?sanitize=true">
     <img src="assets/diagram-big-picture.svg" width="700" height="317" alt="A diagram. A large box labeled
     'Your computer, its own address: 127.0.0.1' holds two smaller boxes: 'Your browser' and 'Your program'.
     Inside 'Your program' is a box labeled 'Pocillator, holds your files and answers requests'. An arrow
@@ -82,7 +82,7 @@ its parts:
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-address-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/JeronimoColon/pocillator/raw/HEAD/assets/diagram-address-dark.svg?sanitize=true">
     <img src="assets/diagram-address.svg" width="700" height="203" alt="A diagram of the URL
     http://127.0.0.1:8080/index.html taken apart into four labeled pieces: 'http://' is the way of talking
     (HTTP), '127.0.0.1' is the address of your own computer, ':8080' is the port (apartment number), and
@@ -137,7 +137,7 @@ send me this". **HTTP/1.1** is the version of HTTP that Pocillator speaks, and t
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-request-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/JeronimoColon/pocillator/raw/HEAD/assets/diagram-request-dark.svg?sanitize=true">
     <img src="assets/diagram-request.svg" width="600" height="480" alt="A flow chart. 'A request arrives', then
     four questions, one after the other. One: is the start of the request complete, correctly written, and not
     too long? Two: is it a GET request in HTTP/1.1? Three: does it have one Host line that says exactly
@@ -413,7 +413,7 @@ writing each file into your code, you can put them all in a folder and let Pocil
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-memory-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/JeronimoColon/pocillator/raw/HEAD/assets/diagram-memory-dark.svg?sanitize=true">
     <img src="assets/diagram-memory.svg" width="700" height="256" alt="A diagram of three boxes in a row. On the
     left, 'The disk, your public folder', with three files. An arrow labeled 'Read once, at the start' leads to
     the middle box, 'Memory, inside your program', with the same three files. A dashed, crossed-out line from
