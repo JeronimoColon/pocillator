@@ -8,6 +8,12 @@
 <p align="center"><b>A small Rust library that serves files at your localhost (local loopback address 127.0.0.1), so only your own computer can reach them.</b></p>
 
 <p align="center">
+  <a href="https://github.com/JeronimoColon/pocillator/actions/workflows/check.yml"><img alt="Checks on main" src="https://img.shields.io/github/actions/workflow/status/JeronimoColon/pocillator/check.yml?branch=main&event=push&label=check&style=flat-square"></a>
+  <a href="https://github.com/JeronimoColon/pocillator/blob/main/docs/measures.md#limits"><img alt="Line coverage: 98% or more" src="https://img.shields.io/badge/coverage-98%25%20or%20more-461B10?style=flat-square"></a>
+  <a href="https://docs.rs/pocillator"><img alt="Documentation on docs.rs" src="https://img.shields.io/docsrs/pocillator?style=flat-square"></a>
+  <a href="https://crates.io/crates/pocillator"><img alt="Latest version on crates.io" src="https://img.shields.io/crates/v/pocillator?color=461B10&style=flat-square"></a>
+  <a href="https://crates.io/crates/pocillator"><img alt="Downloads from crates.io" src="https://img.shields.io/crates/d/pocillator?color=461B10&style=flat-square"></a>
+  <br>
   <img alt="License: MIT or Apache-2.0" src="https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-461B10?style=flat-square">
   <img alt="No unsafe code" src="https://img.shields.io/badge/unsafe-forbidden-461B10?style=flat-square">
   <img alt="One dependency: tokio" src="https://img.shields.io/badge/dependencies-tokio%20alone-461B10?style=flat-square">
