@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Settings for Dependabot, which checks once a week for new versions of our crates and of the actions our
+# workflow uses, and opens a pull request for each one.
+#
+# A new version has to be 14 days old before we take it, as .cargo/config.toml says for Cargo, so that if
+# it's a bad one, others have seen it first. The cooldown below makes Dependabot wait as long. It holds back
+# ordinary version updates only, never Dependabot's security updates.
+
+version: 2
+updates:
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 14
+    # Our commit messages follow Conventional Commits.
+    commit-message:
+      prefix: "build(deps)"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 14
+    commit-message:
+      prefix: "ci"

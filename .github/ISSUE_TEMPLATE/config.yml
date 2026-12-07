@@ -1,0 +1,10 @@
+# A bug report needs a few details before we can reproduce it, so bugs go through the form. Questions and
+# ideas are better talked over in Discussions, and security problems must stay private.
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/JeronimoColon/pocillator/discussions
+    about: Ask a question, or talk an idea over before you write any code.
+  - name: Report a security problem
+    url: https://github.com/JeronimoColon/pocillator/security/advisories/new
+    about: Please report it privately here, never in a public issue.

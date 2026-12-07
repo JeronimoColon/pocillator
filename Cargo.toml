@@ -8,7 +8,7 @@ rust-version = "1.88"
 description = "A small Rust library that serves files at your localhost (local loopback address 127.0.0.1), so only your own computer can reach them."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/JeronimoColon/pocillator"
-keywords = ["http", "server", "localhost", "files"]
+keywords = ["http", "server", "localhost", "files", "loopback"]
 categories = ["web-programming::http-server"]
 # What a program that uses the library gets, and nothing more: the code, this file, the README and
 # the licenses. Cargo adds its lock file. The tests, the measures and the other documents stay in

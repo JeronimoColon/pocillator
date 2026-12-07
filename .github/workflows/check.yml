@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Runs ./check, the script every change has to pass, on each push to main and on each pull request. We
+# install the same versions of the tools that we use on our own computers, so a run here should end the same
+# way as a run there.
+
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job only reads the repository. It can't push, comment or change a setting.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request makes an older run pointless, so we cancel the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    # Plain bash, which also stops a step when any command in a pipe fails.
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # A run takes a few minutes. If a test hangs, this stops it long before GitHub's own limit of six hours.
+    timeout-minutes: 30
+    steps:
+      # The whole history and every tag: gitleaks scans every commit, and the public API is compared with the
+      # last release, which is a tag. With only the last commit, that comparison would be skipped.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # rustup installs the compiler that rust-toolchain.toml names, with its formatter and its linter. We add
+      # the LLVM tools that come with that same compiler, for the coverage report: reading the compiler's
+      # coverage data may take exactly its own version of LLVM, and the runner's is older. ./check finds the
+      # tools on the PATH.
+      - name: Install Rust
+        run: |
+          rustup toolchain install
+          rustup component add llvm-tools
+          echo "$(dirname "$(rustc --print target-libdir)")/bin" >> "$GITHUB_PATH"
+
+      # ./check also runs every test with the oldest Rust that Cargo.toml promises.
+      - name: Install the oldest Rust we support
+        run: |
+          oldest="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].rust_version')"
+          # Cargo.toml may leave out the third part of the version (1.88 for 1.88.0), but a toolchain's name
+          # has all three.
+          [[ $oldest == *.*.* ]] || oldest="$oldest.0"
+          rustup toolchain install "$oldest" --profile minimal
+
+      # Ready-built programs, checked against their checksums. With `fallback: none`, if one can't be had
+      # that way, the step fails instead of building the program from source.
+      - name: Install cargo-deny, cargo-llvm-cov and cargo-semver-checks
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: cargo-deny@0.20.2,cargo-llvm-cov@0.9.1,cargo-semver-checks@0.51.0
+          fallback: none
+
+      # From gitleaks' own release, checked against the checksum it publishes. It goes outside the
+      # repository's folder, so that the scan doesn't read it.
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          folder="$RUNNER_TEMP/gitleaks"
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          mkdir -p "$folder"
+          cd "$folder"
+          curl --proto '=https' --tlsv1.2 -fsSL -o "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "$GITLEAKS_SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" gitleaks
+          echo "$folder" >> "$GITHUB_PATH"
+
+      # shellcheck, git, prlimit and mkfifo come with the runner.
+      - name: Run ./check
+        run: ./check

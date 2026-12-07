@@ -1,0 +1,68 @@
+name: Bug report
+description: Pocillator doesn't do what its documentation says it does.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this.
+
+        **Is it a security problem?** For example, a file is served that shouldn't be, or a client can crash
+        the server or make it hold on to memory or connections. Then please don't open an issue: report it
+        privately, as [SECURITY.md](https://github.com/JeronimoColon/pocillator/blob/main/SECURITY.md)
+        explains. Questions are welcome in
+        [Discussions](https://github.com/JeronimoColon/pocillator/discussions).
+  - type: input
+    id: version
+    attributes:
+      label: Pocillator version
+      description: You'll find it in your project's `Cargo.lock`, next to `name = "pocillator"`.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: rust
+    attributes:
+      label: Rust version
+      description: What `rustc --version` prints.
+      placeholder: "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and processor
+      description: Your Linux distribution and its version, and the kind of processor. `uname -srm` prints the kernel and the processor.
+      placeholder: "Ubuntu 24.04, Linux 6.8.0 x86_64"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The steps that lead to the problem, in order.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Include the whole response or error message, if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: And, if you can, where the documentation says so.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: A small program or request that shows it
+      description: |
+        The shorter the better. For a request, a `curl` command or the raw bytes you send works well.
+        Please put code between lines of three backticks (```).
+    validations:
+      required: false
