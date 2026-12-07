@@ -147,7 +147,11 @@ check_public_api() {
     return
   fi
   release="$(git describe --tags --abbrev=0)" || fail "no release tag is in this commit's history"
-  cargo semver-checks --baseline-rev "$release" || fail "the public API check failed (see above)"
+  # cargo semver-checks runs `cargo update` on a copy of the crate. Until 2026-12-16 we lift the
+  # 14-day rule for that run alone: it's the exception that .cargo/config.toml explains. After that
+  # day, this goes back to a plain `cargo semver-checks`.
+  CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo semver-checks --baseline-rev "$release" \
+    || fail "the public API check failed (see above)"
 }
 
 check_crates() {

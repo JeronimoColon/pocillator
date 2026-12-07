@@ -8,7 +8,8 @@
 # version left to wait with. A build from Cargo.lock isn't held up by this, but `cargo update` is,
 # and Cargo can't make an exception for a single crate. So until that day, we run it as
 # `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update`, which lifts the rule for that run
-# alone, and we look over every version it picks.
+# alone, and we look over every version it picks. The public API step in `./check` runs `cargo
+# update` too, so it lifts the rule the same way until that day.
 
 [registry]
 global-min-publish-age = "14 days"
